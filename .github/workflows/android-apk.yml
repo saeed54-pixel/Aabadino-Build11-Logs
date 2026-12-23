@@ -48,9 +48,9 @@ jobs:
         if: github.event_name == 'push'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: accounting-apk-\${{ github.run_number }}
-          name: "دفتر حساب اشخاص - نسخه \${{ github.run_number }}"
-          target_commitish: \${{ github.sha }}
+          tag_name: accounting-apk-${{ github.run_number }}
+          name: "دفتر حساب اشخاص - نسخه ${{ github.run_number }}"
+          target_commitish: ${{ github.sha }}
           prerelease: true
           make_latest: false
           files: androidApp/app/build/outputs/apk/debug/app-debug.apk
