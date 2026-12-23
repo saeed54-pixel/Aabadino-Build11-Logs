@@ -1,0 +1,41 @@
+name: Build offline personal expense tracker
+
+on:
+  push:
+    branches:
+      - feat/accounting-ledger-20261223
+    paths:
+      - "accounting/**"
+      - ".github/workflows/accounting-build.yml"
+  pull_request:
+    paths:
+      - "accounting/**"
+      - ".github/workflows/accounting-build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate app
+        run: |
+          test -s accounting/index.html
+          grep -q '<html lang="fa" dir="rtl">' accounting/index.html
+          grep -q 'localStorage' accounting/index.html
+          grep -q 'ثبت خرید' accounting/index.html
+          echo "Offline expense tracker checks passed."
+      - name: Package
+        run: |
+          cd accounting
+          zip -r ../Personal-Expenses-Offline.zip index.html
+      - name: Upload downloadable artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Personal-Expenses-Offline
+          path: Personal-Expenses-Offline.zip
+          if-no-files-found: error
+          retention-days: 14

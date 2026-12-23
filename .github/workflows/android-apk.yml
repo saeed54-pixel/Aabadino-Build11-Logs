@@ -1,0 +1,67 @@
+name: Build Android installer
+
+on:
+  push:
+    branches:
+      - feat/accounting-ledger-20261223
+      - main
+    paths:
+      - "androidApp/**"
+      - ".github/workflows/android-apk.yml"
+  pull_request:
+    paths:
+      - "androidApp/**"
+      - ".github/workflows/android-apk.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: |
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+          yes | sdkmanager --licenses
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: "8.9"
+          cache-provider: basic
+
+      - name: Build installable APK
+        run: gradle -p androidApp --no-daemon assembleDebug
+
+      - name: Verify APK exists
+        run: |
+          test -s androidApp/app/build/outputs/apk/debug/app-debug.apk
+          file androidApp/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Publish direct APK download
+        if: github.event_name == 'push'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: accounting-apk-${{ github.run_number }}
+          name: "دفتر هزینه‌های شخصی - نسخه ${{ github.run_number }}"
+          target_commitish: ${{ github.sha }}
+          prerelease: true
+          make_latest: false
+          files: androidApp/app/build/outputs/apk/debug/app-debug.apk
+          body: |
+            فایل نصبی اندروید برای ثبت هزینه‌های خرید مجاز و کنترل بودجه.
+            این نسخه آزمایشی است و با امضای debug ساخته شده است.
