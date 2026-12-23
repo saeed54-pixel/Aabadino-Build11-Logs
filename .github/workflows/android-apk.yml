@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feat/accounting-ledger-20261223
+      - main
     paths:
       - "androidApp/**"
       - ".github/workflows/android-apk.yml"
